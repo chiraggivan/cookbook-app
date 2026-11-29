@@ -593,6 +593,7 @@ exports.update_recipe = async (req, res) => {
     for (const { action, ingredients } of ingredientOperations) {
       for (const ing of ingredients) {
         let oldIngId = null;
+        let oldIngTransId = null;
         let oldIngSource = null;
         let oldQuantity = null;
         let oldUnitId = null;
@@ -616,6 +617,7 @@ exports.update_recipe = async (req, res) => {
           const checkQuery = `
             SELECT 
             i.ingredient_id, 
+            i.ing_trans_id,
             i.ingredient_source, 
             i.quantity, 
             i.unit_id, 
@@ -639,6 +641,7 @@ exports.update_recipe = async (req, res) => {
 
           const row = result[0];
           oldIngId = row.ingredient_id;
+          oldIngTransId = row.ing_trans_id;
           oldIngSource = row.ingredient_source;
           oldQuantity = parseFloat(row.quantity);
           oldUnitId = row.unit_id;
@@ -709,8 +712,41 @@ exports.update_recipe = async (req, res) => {
           // ing.base_unit = mainBaseUnit;
         }
 
+        //  check if ing_trans_id sent in add/update exists in ingredient_translations table
+        if (ing.ing_trans_id !== null && ing.ing_trans_id !== undefined) {
+          if (ing.ingredient_source === "main") {
+            // Check if ingredient exists in the main ingredients table
+            const mainIngQuery = `
+              SELECT 1 FROM ingredient_translations 
+              WHERE ingredient_translation_id = ? AND is_active = 1             
+              LIMIT 1
+            `;
+            const mainIngValues = [ing.ing_trans_id];
+
+            const [result] = await db.query(mainIngQuery, mainIngValues);
+            if (result.length === 0) {
+              return res.status(409).json({
+                success: false,
+                message: `Can't find ingredient translation id ${ing.ing_trans_id}`,
+              });
+            }
+          } else {
+            // Invalid ingredient_source
+            return res.status(409).json({
+              success: false,
+              message: `Invalid ingredient_source: ${ing.ingredient_source}. Cant have this source for ingredient translation.`,
+            });
+          }
+
+          // Optionally store or use mainBaseUnit for further validation or conversion
+          // ing.base_unit = mainBaseUnit;
+        }
+
         if (ing.ingredient_id === null || ing.ingredient_id === undefined) {
           ing.ingredient_id = oldIngId;
+        }
+        if (ing.ing_trans_id === null || ing.ing_trans_id === undefined) {
+          ing.ing_trans_id = oldIngTransId;
         }
         if (ing.ingredient_source === null || ing.ingredient_source === undefined) {
           ing.ingredient_source = oldIngSource;
@@ -1179,6 +1215,7 @@ exports.update_recipe = async (req, res) => {
               const updateQuery = `
                 UPDATE recipe_ingredients 
                 SET ingredient_style = ?,
+                ing_trans_id = ?,
                 quantity = ?, 
                 unit_id = ?, 
                 display_order = ?, 
@@ -1189,6 +1226,7 @@ exports.update_recipe = async (req, res) => {
               `;
               const updateValues = [
                 ing.ingredient_style,
+                ing.ing_trans_id,
                 ing.quantity,
                 ing.unit_id,
                 ing.ingredient_display_order,
@@ -1209,12 +1247,13 @@ exports.update_recipe = async (req, res) => {
               // Insert new ingredient
               const insertQuery = `
                 INSERT INTO recipe_ingredients 
-                (recipe_id, ingredient_id, ingredient_style, ingredient_source, quantity, unit_id, component_id, display_order, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE)
+                (recipe_id, ingredient_id, ing_trans_id, ingredient_style, ingredient_source, quantity, unit_id, component_id, display_order, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
               `;
               const insertValues = [
                 recipeId,
                 ing.ingredient_id,
+                ing.ing_trans_id,
                 ing.ingredient_style,
                 ing.ingredient_source,
                 ing.quantity,
@@ -1236,6 +1275,7 @@ exports.update_recipe = async (req, res) => {
             const updateQuery = `
             UPDATE recipe_ingredients 
             SET ingredient_id = ?, 
+            ing_trans_id = ?,
             ingredient_style = ?,
             ingredient_source = ?, 
             quantity = ?, 
@@ -1246,6 +1286,7 @@ exports.update_recipe = async (req, res) => {
           `;
             const updateValues = [
               ing.ingredient_id,
+              ing.ing_trans_id,
               ing.ingredient_style,
               ing.ingredient_source,
               ing.quantity,

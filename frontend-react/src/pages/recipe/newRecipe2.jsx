@@ -393,6 +393,8 @@ function NewRecipe() {
                           ingredientSource: ing.ingredient_source,
                           ingredientId: ing.id,
                           ingTransId: ing.ing_trans_id,
+                          englishName: ing.english_name,
+                          engNameForm: ing.eng_name_form,
                           measuringUnits: units,
                           baseUnits: getBaseUnits(ing.display_unit, units),
                         }
@@ -1689,19 +1691,25 @@ function NewRecipe() {
                                                       ? {
                                                           ...i,
                                                           name: e.target.value,
+                                                          ingredientStyle: "",
                                                           form: "",
                                                           displayQuantity: "",
                                                           displayUnit: "",
                                                           displayPrice: "",
-                                                          ingredientSource: "",
-                                                          ingredientId: "",
-                                                          measuringUnits: [],
-                                                          baseUnits: [],
-                                                          unit: "",
-                                                          quantity: "",
                                                           ogDisplayPrice: "",
                                                           ogDisplayQuantity: "",
                                                           ogDisplayUnit: "",
+                                                          ingredientSource: "",
+                                                          ingredientId: "",
+                                                          ingTransId: "",
+                                                          englishName: "",
+                                                          engNameForm: "",
+                                                          measuringUnits: [],
+                                                          baseUnits: [],
+                                                          unitId: "",
+                                                          unitName: "",
+                                                          unit: "",
+                                                          quantity: "",
                                                           errors: {},
                                                         }
                                                       : i,
@@ -1741,7 +1749,7 @@ function NewRecipe() {
                                         <div className="flex flex-8 items-center justify-center">
                                           <div
                                             className="absolute top-8.25 left-0 w-full min-w-18  text-sm max-h-25 overflow-auto z-10 
-                                        border-2 border-gray-500 rounded lg:w-38"
+                                                        border-2 border-gray-500 rounded lg:w-38"
                                           >
                                             {suggestedIng.map((ingredient, index) => (
                                               <div
@@ -1772,7 +1780,14 @@ function NewRecipe() {
                                                 {/* english name of ingredient if available */}
                                                 {ingredient.english_name && (
                                                   <div className=" text-[9px] md:text-xs text-gray-500 italic">
-                                                    EN: {ingredient.english_name}
+                                                    EN:{" "}
+                                                    {ingredient.eng_name_form &&
+                                                    ingredient.eng_name_form !== ""
+                                                      ? ingredient.english_name +
+                                                        " (" +
+                                                        ingredient.eng_name_form +
+                                                        ")"
+                                                      : ingredient.english_name}
                                                   </div>
                                                 )}
                                               </div>

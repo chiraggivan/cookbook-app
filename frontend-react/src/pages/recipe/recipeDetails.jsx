@@ -122,7 +122,7 @@ function RecipeDetails() {
           // call api to get recipe details
           const res = await api[method](url);
           const tempRecipe = res?.data?.data;
-
+          console.log("recipe details in recipeDetails page :", tempRecipe);
           // save the new recipe details in recipeDetails Context variable if user's recipe
           // if (tempRecipe?.recipe?.user_id === user.user_id) {
           // Below vairable is for useContext. Temp switching off. Need to work on it for every condition

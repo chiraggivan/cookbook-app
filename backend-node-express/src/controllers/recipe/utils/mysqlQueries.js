@@ -13,6 +13,7 @@ export const readRecipeDetailsQ = `
             ri.ingredient_source,
             ri.ing_trans_id,
             it.roman_text,
+            i.form as trans_ing_form,
             ui.submitted_by as ingredient_by,
             u.unit_id,
             u.unit_name,

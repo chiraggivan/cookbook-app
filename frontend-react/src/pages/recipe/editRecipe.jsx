@@ -254,10 +254,10 @@ function EditRecipe() {
         // if (token) {
         const res = await api[method](url);
         const tempRecipe = res?.data?.data;
-        // console.log("Data from the backend of recipe :", tempRecipe);
+        console.log("RecDetl in editRec :", tempRecipe);
         tempRecipe?.recipe?.privacy === "private" ? setIsPrivate(true) : setIsPrivate(false);
         const recipeData = { ...tempRecipe.recipe };
-        // updating previewImage use state if recipe iamge available
+        // updating previewImage use state if recipe image available
         if (recipeData?.image_url) {
           setPreviewImage(recipeData?.image_url);
         }
@@ -299,6 +299,9 @@ function EditRecipe() {
             ing.name = i.name;
             ing.ingredientStyle = i.ingredient_style;
             ing.form = i.form;
+            ing.ingTransId = i.ing_trans_id;
+            ing.romanText = i.roman_text;
+            ing.transIngForm = i.trans_ing_form;
             ing.quantity = Number(i.quantity);
             ing.unitId = i.unit_id;
             ing.unitName = i.unit_name;
@@ -492,15 +495,22 @@ function EditRecipe() {
                     ingredient.uid === iid
                       ? {
                           ...ingredient,
-                          name: ing.name + " (" + ing.form + ")",
+                          name: ing.ing_trans_id ? ing.english_name : ing.name,
+                          // style: ing.style ?? null, // not required. selecting ing wont have any data for style
+                          form: ing.form,
                           displayQuantity: ing.display_quantity,
                           displayUnit: ing.display_unit,
                           displayPrice: ing.display_price,
-                          ingredientSource: ing.ingredient_source,
                           ogBaseQuantity: ing.display_quantity,
                           ogBaseUnit: ing.display_unit,
                           ogBasePrice: ing.display_price,
+                          ingredientSource: ing.ingredient_source,
                           ingredientId: ing.id,
+                          ingTransId: ing.ing_trans_id,
+                          transIngForm: ing.eng_name_form,
+                          romanText: ing.ing_trans_id ? ing.name : null,
+                          // englishName: ing.english_name,
+                          // engNameForm: ing.eng_name_form,
                           measuringUnits: units,
                           baseUnits: getBaseUnits(ing.display_unit, units),
                         }
@@ -1055,12 +1065,11 @@ function EditRecipe() {
 
   // ---------------------------- Handle sumbit button function  ----------------------------------
   const handleSubmit = () => {
-    // const checkDataErrors = { recipe: {}, components: [], steps: [] };
-    // checkData.errors = {};
     let isValid = true;
     let isErrMsg; // --> used to check if specialised error message to be shown
     setErrorMessage("");
 
+    console.log("recipeInfo :", recipeInfo);
     // // ---------------------------------- check recipe data ----------------------------------
     // validate name of recipe
     if (!recipeInfo.recipe.name || recipeInfo.recipe.name.trim() === "") {
@@ -1724,9 +1733,19 @@ function EditRecipe() {
                                         <Input
                                           className="flex w-full min-w-18 py-0.5 px-1 rounded placeholder:text-gray-500 "
                                           value={
-                                            ing.form
-                                              ? ing.name + " (" + ing.form + ")"
-                                              : (ing.name ?? "")
+                                            ing.ingTransId
+                                              ? ing.transIngForm
+                                                ? ing.romanText + " (" + ing.transIngForm + ")"
+                                                : ing.romanText
+                                              : ing.form
+                                                ? ing.name + " (" + ing.form + ")"
+                                                : (ing.name ?? "")
+
+                                            // ing.form
+                                            //   ? ing.name + " (" + ing.form + ")"
+                                            //   : ing.engNameForm
+                                            //     ? ing.name + " (" + ing.engNameForm + ")"
+                                            //     : (ing.name ?? "")
                                           }
                                           onFocus={(e) => {
                                             setActiveInputId(ing.uid);
@@ -1754,6 +1773,9 @@ function EditRecipe() {
                                                               ogBasePrice: "",
                                                               ingredientSource: "",
                                                               ingredientId: "",
+                                                              ingTransId: "",
+                                                              englishName: "",
+                                                              engNameForm: "",
                                                               measuringUnits: [],
                                                               baseUnits: [],
                                                               unitId: "",
@@ -1797,14 +1819,15 @@ function EditRecipe() {
                                                   <div
                                                     key={ingredient.ingredient_id + "-" + index}
                                                     ref={(el) => (itemRefs.current[index] = el)}
-                                                    style={{
-                                                      backgroundColor:
-                                                        index === highlightedIndex
-                                                          ? "#c0c0c0"
-                                                          : "white",
-                                                      // padding: "10px",
-                                                      cursor: "pointer",
-                                                    }}
+                                                    // style={{
+                                                    //   backgroundColor:
+                                                    //     index === highlightedIndex
+                                                    //       ? "#c0c0c0"
+                                                    //       : "white",
+                                                    //   // padding: "10px",
+                                                    //   cursor: "pointer",
+                                                    // }}
+                                                    className={`flex flex-col hover:cursor-pointer ${index === highlightedIndex ? `bg-gray-200` : `bg-white`}`}
                                                     onMouseEnter={() => setHighlightedIndex(index)}
                                                     onClick={() => {
                                                       clearTimeout(blurTimeout.current);
@@ -1816,13 +1839,33 @@ function EditRecipe() {
                                                       );
                                                     }}
                                                   >
-                                                    {ingredient.form
-                                                      ? ingredient.name +
-                                                        " (" +
-                                                        ingredient.form +
-                                                        ")"
-                                                      : ingredient.name}
-                                                    {/* {ingredient.name} */}
+                                                    {/* ing name */}
+                                                    <div className="text-xs md:text-sm">
+                                                      {ingredient.form
+                                                        ? ingredient.name +
+                                                          " (" +
+                                                          ingredient.form +
+                                                          ")"
+                                                        : ingredient.eng_name_form
+                                                          ? ingredient.name +
+                                                            " (" +
+                                                            ingredient.eng_name_form +
+                                                            ")"
+                                                          : ingredient.name}
+                                                    </div>
+                                                    {/* english name of ingredient if available */}
+                                                    {ingredient.english_name && (
+                                                      <div className=" text-[9px] md:text-xs text-gray-500 italic">
+                                                        EN:{" "}
+                                                        {ingredient.eng_name_form &&
+                                                        ingredient.eng_name_form !== ""
+                                                          ? ingredient.english_name +
+                                                            " (" +
+                                                            ingredient.eng_name_form +
+                                                            ")"
+                                                          : ingredient.english_name}
+                                                      </div>
+                                                    )}
                                                   </div>
                                                 ))}
                                               </div>
@@ -2203,7 +2246,7 @@ function EditRecipe() {
                               )}
                             </div>
 
-                            {/* Steps - 3rd column - step deails textarea */}
+                            {/* Steps - 3rd column - step details textarea */}
                             <div className="flex-1 ml-3 min-w-40 mt-1 items-center">
                               <Textarea
                                 className="w-full p-0 px-2 h-16  border border-gray-400 rounded-md 

@@ -1,3 +1,5 @@
+import { IoMdGift } from "react-icons/io";
+
 export function getFinalDataForBackend(recipeInfo, OgData) {
   // console.log("final recipeInfo :", recipeInfo);
   const finalDataToSent = {};
@@ -125,14 +127,18 @@ export function getFinalDataForBackend(recipeInfo, OgData) {
         updtIng.recipe_ingredient_id = ing.recipeIngredientId;
         updtIng.ingredient_style = ing.ingredientStyle;
       }
-
+      // check ingredient translation id
+      if (ing.ingTransId !== OgIng.ingTransId) {
+        updtIng.recipe_ingredient_id = ing.recipeIngredientId;
+        updtIng.ing_trans_id = ing.ingTransId;
+        updtIng.ingredient_source = ing.ingredientSource;
+      }
       //  check ingredient_source --> NOT required as dont have direct access, it should show with the change in ingredientID
       if (ing.ingredientSource !== OgIng.ingredientSource) {
         updtIng.recipe_ingredient_id = ing.recipeIngredientId;
         updtIng.ingredient_source = ing.ingredientSource;
         updtIng.ingredient_id = ing.ingredientId;
       }
-
       //  check quantity
       if (ing.quantity !== OgIng.quantity) {
         updtIng.recipe_ingredient_id = ing.recipeIngredientId;

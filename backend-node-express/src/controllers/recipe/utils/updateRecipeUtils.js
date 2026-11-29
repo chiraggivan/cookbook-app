@@ -107,6 +107,7 @@ function normalizeRecipeIngredientDataForUpdate(data) {
     "ingredient_id",
     "ingredient_style",
     "ingredient_source",
+    "ing_trans_id",
     "quantity",
     "unit_id",
     "base_price",
@@ -149,6 +150,7 @@ function normalizeRecipeIngredientDataForUpdate(data) {
     "ingredient_id",
     "ingredient_style",
     "ingredient_source",
+    "ing_trans_id",
     "quantity",
     "unit_id",
     "base_price",
@@ -447,6 +449,14 @@ function validateRecipeIngredientForUpdate(data) {
         if (ingredientId !== null && ingredientId !== undefined) {
           if (!ingredientId || !Number.isInteger(ingredientId) || ingredientId <= 0) {
             return `Invalid ingredient id '${ingredientId}': must be int > 0`;
+          }
+        }
+
+        // ing_trans_id
+        const ingTransId = ing.ing_trans_id;
+        if (ingTransId !== null && ingTransId !== undefined) {
+          if (!Number.isInteger(ingTransId) || ingTransId <= 0) {
+            return `Invalid ingredient id '${ingTransId}': must be int > 0`;
           }
         }
 
