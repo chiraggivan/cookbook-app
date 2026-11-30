@@ -167,6 +167,7 @@ export function getFinalDataForBackend(recipeInfo, OgData) {
       // ----------------------------- add_ingredients logic(as recipeIngredientId not available in row) --------------------------
       const addIng = {};
       addIng.ingredient_id = ing.ingredientId;
+      addIng.ing_trans_id = ing.ingTransId;
       addIng.ingredient_style = ing.ingredientStyle;
       addIng.ingredient_source = ing.ingredientSource;
       addIng.quantity = ing.quantity;

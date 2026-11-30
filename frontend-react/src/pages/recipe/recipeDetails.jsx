@@ -122,7 +122,7 @@ function RecipeDetails() {
           // call api to get recipe details
           const res = await api[method](url);
           const tempRecipe = res?.data?.data;
-          console.log("recipe details in recipeDetails page :", tempRecipe);
+
           // save the new recipe details in recipeDetails Context variable if user's recipe
           // if (tempRecipe?.recipe?.user_id === user.user_id) {
           // Below vairable is for useContext. Temp switching off. Need to work on it for every condition
@@ -595,7 +595,7 @@ function RecipeDetails() {
                         : capitaliseWords(i.name)}
                   {i.form !== "" && ` (${i.form})`}{" "}
                   {i.ingredient_style !== null && i.ingredient_style !== "" && (
-                    <div className="flex flex-1 pl-2 pt-0.75 md:pt-1.25 text-xs md:text-sm italic">
+                    <div className="flex flex-1 pl-2 text-[10px] md:text-xs pt-0.5 md:pt-0.75 italic">
                       {" "}
                       {i.ingredient_style}
                     </div>
@@ -666,7 +666,9 @@ function RecipeDetails() {
         ing.ingredient_id = i.ingredient_id;
         ing.name =
           isRecipeOwner && i.ing_trans_id
-            ? capitaliseWords(i.roman_text)
+            ? i.trans_ing_form && i.trans_ing_form !== ""
+              ? capitaliseWords(i.roman_text + " (" + i.trans_ing_form + ")")
+              : capitaliseWords(i.roman_text)
             : capitaliseWords(i.form && i.form !== "" ? i.name + " (" + i.form + ")" : i.name);
         ing.ingredient_style = i.ingredient_style;
         ing.cost = i.price;

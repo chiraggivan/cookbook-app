@@ -381,20 +381,22 @@ function NewRecipe() {
                     ingredient.uid === iid
                       ? {
                           ...ingredient,
-                          name: ing.name,
-                          style: ing.style,
+                          name: ing.ing_trans_id ? ing.english_name : ing.name,
+                          // style: ing.style ?? null, // not required. selecting ing wont have any data for style.
                           form: ing.form,
                           displayQuantity: ing.display_quantity,
                           displayUnit: ing.display_unit,
-                          displayPrice: Number(ing.display_price.toFixed(2)),
+                          displayPrice: ing.display_price,
                           ogDisplayQuantity: ing.display_quantity,
                           ogDisplayUnit: ing.display_unit,
-                          ogDisplayPrice: Number(ing.display_price.toFixed(2)),
+                          ogDisplayPrice: ing.display_price,
                           ingredientSource: ing.ingredient_source,
                           ingredientId: ing.id,
                           ingTransId: ing.ing_trans_id,
-                          englishName: ing.english_name,
-                          engNameForm: ing.eng_name_form,
+                          // englishName: ing.english_name,
+                          // engNameForm: ing.eng_name_form,
+                          transIngForm: ing.eng_name_form,
+                          romanText: ing.ing_trans_id ? ing.name : null,
                           measuringUnits: units,
                           baseUnits: getBaseUnits(ing.display_unit, units),
                         }
@@ -1672,9 +1674,13 @@ function NewRecipe() {
                                     <Input
                                       className="flex w-full min-w-18 py-0.5 px-1 rounded placeholder:text-gray-500 h-7.5 text-xs md:text-sm"
                                       value={
-                                        ing.form
-                                          ? ing.name + " (" + ing.form + ")"
-                                          : (ing.name ?? "")
+                                        ing.ingTransId
+                                          ? ing.transIngForm
+                                            ? ing.romanText + " (" + ing.transIngForm + ")"
+                                            : ing.romanText
+                                          : ing.form
+                                            ? ing.name + " (" + ing.form + ")"
+                                            : (ing.name ?? "")
                                       }
                                       onFocus={(e) => {
                                         setActiveInputId(ing.uid);
@@ -1755,14 +1761,6 @@ function NewRecipe() {
                                               <div
                                                 key={ingredient.ingredient_id + "-" + index}
                                                 ref={(el) => (itemRefs.current[index] = el)}
-                                                // style={{
-                                                //   backgroundColor:
-                                                //     index === highlightedIndex
-                                                //       ? "#f0f0f0"
-                                                //       : "white",
-                                                //   // padding: "10px",
-                                                //   cursor: "pointer",
-                                                // }}
                                                 className={`flex flex-col hover:cursor-pointer ${index === highlightedIndex ? `bg-gray-200` : `bg-white`}`}
                                                 onMouseEnter={() => setHighlightedIndex(index)}
                                                 onClick={() => {
@@ -1775,7 +1773,12 @@ function NewRecipe() {
                                                 <div className="text-xs md:text-sm">
                                                   {ingredient.form
                                                     ? ingredient.name + " (" + ingredient.form + ")"
-                                                    : ingredient.name}
+                                                    : ingredient.eng_name_form
+                                                      ? ingredient.name +
+                                                        " (" +
+                                                        ingredient.eng_name_form +
+                                                        ")"
+                                                      : ingredient.name}
                                                 </div>
                                                 {/* english name of ingredient if available */}
                                                 {ingredient.english_name && (
@@ -1836,7 +1839,15 @@ function NewRecipe() {
                                         className=""
                                         onClick={() => {
                                           setIsEditIngStyle(true);
-                                          setIngName(ing.name);
+                                          setIngName(
+                                            ing.ingTransId
+                                              ? ing.transIngForm
+                                                ? ing.romanText + " (" + ing.transIngForm + ")"
+                                                : ing.romanText
+                                              : ing.form
+                                                ? ing.name + " (" + ing.form + ")"
+                                                : (ing.name ?? ""),
+                                          );
                                           setCompUid(comp.uid);
                                           setIngUid(ing.uid);
                                           setPrepStyle(ing.ingredientStyle);
@@ -1876,14 +1887,14 @@ function NewRecipe() {
                                     />
                                   </div>
 
-                                  {/* 6th column */}
+                                  {/* 6th column - unit select dropdown*/}
                                   <div className="flex flex-4 pt-1 justify-center">
                                     <Dropdown
                                       className="flex rounded w-14 md:min-w-18 text-sm h-7.5 pl-1 pr-7 py-0"
                                       options={ing?.measuringUnits}
                                       optionValueText={"unit_id"}
                                       optionText={"unit_name"}
-                                      value={ing?.unitId}
+                                      value={ing?.unit}
                                       onChange={(e) => {
                                         updateUnit(comp.uid, ing.uid, e.target.value);
                                         // if (
@@ -1941,7 +1952,15 @@ function NewRecipe() {
                                       onClick={() => {
                                         setCompUid(comp.uid);
                                         setIngUid(ing.uid);
-                                        setIngName(ing.name);
+                                        setIngName(
+                                          ing.ingTransId
+                                            ? ing.transIngForm
+                                              ? ing.romanText + " (" + ing.transIngForm + ")"
+                                              : ing.romanText
+                                            : ing.form
+                                              ? ing.name + " (" + ing.form + ")"
+                                              : (ing.name ?? ""),
+                                        );
                                         setQuantityValue(ing?.displayQuantity);
                                         setUnitValue(ing?.displayUnit);
                                         setBaseUnits(ing?.baseUnits);

@@ -1,6 +1,7 @@
 const { toInt, toFloat } = require("../../../utils/utilities");
 
 function normalizeRecipeIngredientDataForUpdate(data) {
+  // console.log("data in normalizeRecipeIngredientDataForUpdate is ", data);
   const cleaned = {};
 
   // Helper function (like re.sub + strip + lower)
@@ -126,7 +127,8 @@ function normalizeRecipeIngredientDataForUpdate(data) {
       updateIngredientFields.forEach((field) => {
         const value = upIng[field];
 
-        if (field === "ingredient_style" && value === null) {
+        // make sure to accept null values for ingredient_style, ing_trans_id
+        if ((field === "ingredient_style" || field === "ing_trans_id") && value === null) {
           cleanedUpIng[field] = value;
           return;
         }

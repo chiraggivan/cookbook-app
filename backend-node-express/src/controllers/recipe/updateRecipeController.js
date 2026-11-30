@@ -594,6 +594,7 @@ exports.update_recipe = async (req, res) => {
       for (const ing of ingredients) {
         let oldIngId = null;
         let oldIngTransId = null;
+        let oldIngStyle = null;
         let oldIngSource = null;
         let oldQuantity = null;
         let oldUnitId = null;
@@ -618,6 +619,7 @@ exports.update_recipe = async (req, res) => {
             SELECT 
             i.ingredient_id, 
             i.ing_trans_id,
+            i.ingredient_style,
             i.ingredient_source, 
             i.quantity, 
             i.unit_id, 
@@ -642,6 +644,7 @@ exports.update_recipe = async (req, res) => {
           const row = result[0];
           oldIngId = row.ingredient_id;
           oldIngTransId = row.ing_trans_id;
+          oldIngStyle = row.ingredient_style;
           oldIngSource = row.ingredient_source;
           oldQuantity = parseFloat(row.quantity);
           oldUnitId = row.unit_id;
@@ -745,8 +748,11 @@ exports.update_recipe = async (req, res) => {
         if (ing.ingredient_id === null || ing.ingredient_id === undefined) {
           ing.ingredient_id = oldIngId;
         }
-        if (ing.ing_trans_id === null || ing.ing_trans_id === undefined) {
+        if (ing.ing_trans_id === undefined) {
           ing.ing_trans_id = oldIngTransId;
+        }
+        if (ing.ingredient_style === undefined) {
+          ing.ingredient_style = oldIngStyle;
         }
         if (ing.ingredient_source === null || ing.ingredient_source === undefined) {
           ing.ingredient_source = oldIngSource;
@@ -1248,7 +1254,7 @@ exports.update_recipe = async (req, res) => {
               const insertQuery = `
                 INSERT INTO recipe_ingredients 
                 (recipe_id, ingredient_id, ing_trans_id, ingredient_style, ingredient_source, quantity, unit_id, component_id, display_order, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
               `;
               const insertValues = [
                 recipeId,

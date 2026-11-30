@@ -254,7 +254,7 @@ function EditRecipe() {
         // if (token) {
         const res = await api[method](url);
         const tempRecipe = res?.data?.data;
-        console.log("RecDetl in editRec :", tempRecipe);
+        // console.log("RecDetl in editRec :", tempRecipe);
         tempRecipe?.recipe?.privacy === "private" ? setIsPrivate(true) : setIsPrivate(false);
         const recipeData = { ...tempRecipe.recipe };
         // updating previewImage use state if recipe image available
@@ -496,7 +496,7 @@ function EditRecipe() {
                       ? {
                           ...ingredient,
                           name: ing.ing_trans_id ? ing.english_name : ing.name,
-                          // style: ing.style ?? null, // not required. selecting ing wont have any data for style
+                          // style: ing.style ?? null, // not required. selecting ing wont have any data for style.
                           form: ing.form,
                           displayQuantity: ing.display_quantity,
                           displayUnit: ing.display_unit,
@@ -1069,7 +1069,7 @@ function EditRecipe() {
     let isErrMsg; // --> used to check if specialised error message to be shown
     setErrorMessage("");
 
-    console.log("recipeInfo :", recipeInfo);
+    // console.log("recipeInfo :", recipeInfo);
     // // ---------------------------------- check recipe data ----------------------------------
     // validate name of recipe
     if (!recipeInfo.recipe.name || recipeInfo.recipe.name.trim() === "") {
@@ -1912,7 +1912,15 @@ function EditRecipe() {
                                             className=""
                                             onClick={() => {
                                               setIsEditIngStyle(true);
-                                              setIngName(ing.name);
+                                              setIngName(
+                                                ing.ingTransId
+                                                  ? ing.transIngForm
+                                                    ? ing.romanText + " (" + ing.transIngForm + ")"
+                                                    : ing.romanText
+                                                  : ing.form
+                                                    ? ing.name + " (" + ing.form + ")"
+                                                    : (ing.name ?? ""),
+                                              );
                                               setCompUid(comp.uid);
                                               setIngUid(ing.uid);
                                               setPrepStyle(ing.ingredientStyle);
@@ -2008,6 +2016,15 @@ function EditRecipe() {
                                           onClick={() => {
                                             setCompUid(comp.uid);
                                             setIngUid(ing.uid);
+                                            setIngName(
+                                              ing.ingTransId
+                                                ? ing.transIngForm
+                                                  ? ing.romanText + " (" + ing.transIngForm + ")"
+                                                  : ing.romanText
+                                                : ing.form
+                                                  ? ing.name + " (" + ing.form + ")"
+                                                  : (ing.name ?? ""),
+                                            );
                                             setQuantityValue(ing?.displayQuantity);
                                             setUnitValue(ing?.displayUnit);
                                             setBaseUnits(ing?.baseUnits);
