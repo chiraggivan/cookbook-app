@@ -6,7 +6,7 @@ import Animated, { Easing, Keyframe } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 const INITIAL_SCALE_FACTOR = Dimensions.get("screen").height / 90;
-const DURATION = 60000;
+const DURATION = 6000;
 
 export function AnimatedSplashOverlay() {
   const [animate, setAnimate] = useState(false);
