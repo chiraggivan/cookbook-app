@@ -3,4 +3,14 @@ const { withNativewind } = require("nativewind/metro");
 
 const config = getDefaultConfig(__dirname);
 
-module.exports = withNativewind(config);
+module.exports = withNativewind(config, {
+  inlineVariables: {
+    exclude: [
+      "--color-text",
+      "--color-background",
+      "--color-background-element",
+      "--color-background-selected",
+      "--color-text-secondary",
+    ],
+  },
+});
