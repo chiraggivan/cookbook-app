@@ -5,5 +5,5 @@ type ScreenViewProps = ViewProps & {
 };
 
 export function ScreenView({ className = "", ...props }: ScreenViewProps) {
-  return <View {...props} className={`flex-1 bg-background text-text ${className}`} />;
+  return <View {...props} className={`flex-1 bg-background ${className}`} />;
 }
