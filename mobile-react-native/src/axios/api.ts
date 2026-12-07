@@ -1,5 +1,6 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from "expo-router";
 
 const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
@@ -23,10 +24,21 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+     // Check for 401 Unauthorized
     if (error.response?.status === 401) {
+      // catching error from middleware(backend) wrt token verification
       await AsyncStorage.multiRemove(['token', 'user']);
 
       // Let the authentication context handle navigation.
+      console.log("ABOUT TO NAVIGATE TO LOGIN");
+        router.replace({
+          pathname: "/authNhome/login",
+          params: {
+            errMsg: error.response?.data?.message ?? "",
+          },
+        });
+        console.log("NAVIGATION CALLED");
+
     }
 
     return Promise.reject(error);

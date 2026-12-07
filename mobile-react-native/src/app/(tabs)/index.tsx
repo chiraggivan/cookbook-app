@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { useColorScheme } from "react-native";
 import { Colors } from "@/constants/theme";
-import api from "../axios/api";
+import api from "../../axios/api";
 
 export default function LoginScreen() {
   const [data, setData] = useState();
@@ -25,9 +25,9 @@ export default function LoginScreen() {
   const url = `${serverURL}/recipe/api/all`;
 
   // ---------------- call all recipes api ------------------------
-  // const token = await AsyncStorage.getItem('token');
 
   useEffect(() => {
+    console.log("inside index.tsx.");
     const fetchData = async () => {
       try {
         setIsLoading(true);
@@ -41,11 +41,12 @@ export default function LoginScreen() {
         if (page === 1) {
           setData(res?.data?.data);
         } else {
-          // setData((prev) => [...prev, ...res?.data?.data]);
+          setData((prev) => [...prev, ...res?.data?.data]);
         }
         setHasMore(res?.data?.hasMore ?? false);
       } catch (err) {
-        console.log("error in home is :", err);
+        console.log("error : ", err.response.data);
+        return;
       } finally {
         setIsLoading(false);
         setImageError(false);
