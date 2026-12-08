@@ -14,5 +14,8 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
     "--color-text-secondary": Colors[colorScheme].textSecondary,
   };
 
+  // console.log("COLOR SCHEME:", colorScheme);
+  // console.log("THEME TEXT:", theme["--color-text"]);
+
   return <VariableContextProvider value={theme}>{children}</VariableContextProvider>;
 }

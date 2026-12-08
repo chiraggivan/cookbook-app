@@ -1,46 +1,63 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import * as SecureStore from "expo-secure-store";
 
-type AuthType = {
+type AuthContextType = {
   token: string | null;
+  user: any;
   loading: boolean;
-  signIn: (t: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  login: (token: string, user: any) => Promise<void>;
+  logout: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthType>({} as AuthType);
-export const useAuth = () => useContext(AuthContext);
-
-// Lets the axios interceptor clear the token from outside React
-export let forceSignOut: () => void = () => {};
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
+  // Runs once on app start: copy storage into state
   useEffect(() => {
-    SecureStore.getItemAsync("token")
-      .then((t) => setToken(t))
-      .finally(() => setLoading(false));
+    const restore = async () => {
+      try {
+        const savedToken = await AsyncStorage.getItem("token");
+        const savedUser = await AsyncStorage.getItem("user");
+        console.log("stored token:", savedToken);
+        if (savedToken) {
+          setToken(savedToken);
+          setUser(savedUser ? JSON.parse(savedUser) : null);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    restore();
   }, []);
 
-  const signIn = async (t: string) => {
-    await SecureStore.setItemAsync("token", t);
-    setToken(t);
+  const login = async (newToken: string, newUser: any) => {
+    await AsyncStorage.setItem("token", newToken);
+    await AsyncStorage.setItem("user", JSON.stringify(newUser));
+
+    setToken(newToken);
+    setUser(newUser);
   };
 
-  const signOut = async () => {
-    await SecureStore.deleteItemAsync("token");
+  const logout = async () => {
+    await AsyncStorage.removeItem("token");
+    await AsyncStorage.removeItem("user");
     setToken(null);
-  };
-
-  forceSignOut = () => {
-    signOut();
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ token, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ token, user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
+  return context;
 }

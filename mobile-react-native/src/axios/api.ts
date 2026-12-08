@@ -30,14 +30,14 @@ api.interceptors.response.use(
       await AsyncStorage.multiRemove(['token', 'user']);
 
       // Let the authentication context handle navigation.
-      console.log("ABOUT TO NAVIGATE TO LOGIN");
+      // console.log("ABOUT TO NAVIGATE TO LOGIN");
         router.replace({
-          pathname: "/authNhome/login",
+          pathname: "/login",
           params: {
             errMsg: error.response?.data?.message ?? "",
           },
         });
-        console.log("NAVIGATION CALLED");
+        // console.log("NAVIGATION CALLED");
 
     }
 

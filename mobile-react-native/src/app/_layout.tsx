@@ -1,17 +1,31 @@
-import { Stack } from "expo-router";
+import "../../global.css";
+import { DarkTheme, DefaultTheme, Redirect, Stack, ThemeProvider } from "expo-router";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { AnimatedSplashOverlay } from "../components/animated-icon"; // your existing splash
 import { useEffect, useState } from "react";
+import { Text, useColorScheme, View } from "react-native";
+import { AppThemeProvider } from "@/components/theme-provider";
+
+import { usePathname } from "expo-router";
 
 function RootNavigator() {
+  const pathname = usePathname();
+
   const { token, loading } = useAuth();
   const [timer, setTimer] = useState(false);
 
-  if (loading && timer) return <AnimatedSplashOverlay />; // keep splash while reading storage
-
   useEffect(() => {
-    setTimeout(() => setTimer(true), 1000);
+    const timeout = setTimeout(() => setTimer(true), 1000);
+    return () => clearTimeout(timeout);
   }, []);
+
+  // keep splash while reading storage and timer completed
+  if (loading || !timer)
+    return (
+      <View className="flex-1 items-center justify-center">
+        <Text>Loading...</Text>
+      </View>
+    );
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -19,16 +33,23 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
       <Stack.Protected guard={!token}>
-        <Stack.Screen name="(auth)/login" />
+        <Stack.Screen name="(auth)/sign-in" />
       </Stack.Protected>
     </Stack>
   );
 }
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
+  const pathname = usePathname();
+
   return (
     <AuthProvider>
-      <RootNavigator />
+      <AppThemeProvider>
+        {/* <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}> */}
+        <RootNavigator />
+        {/* </ThemeProvider> */}
+      </AppThemeProvider>
     </AuthProvider>
   );
 }
