@@ -2,6 +2,12 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from "expo-router";
 
+let onAuthExpired: ((message: string) => void) | null = null;
+
+export const setAuthExpiredHandler = (handler: ((message: string) => void) | null) => {
+  onAuthExpired = handler;
+};
+
 const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
 });
@@ -23,26 +29,41 @@ api.interceptors.request.use(
 // Response interceptor
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-     // Check for 401 Unauthorized
-    if (error.response?.status === 401) {
-      // catching error from middleware(backend) wrt token verification
-      await AsyncStorage.multiRemove(['token', 'user']);
-
-      // Let the authentication context handle navigation.
-      // console.log("ABOUT TO NAVIGATE TO LOGIN");
-        router.replace({
-          pathname: "/login",
-          params: {
-            errMsg: error.response?.data?.message ?? "",
-          },
-        });
-        // console.log("NAVIGATION CALLED");
-
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      error.response?.data?.code === "authentication"
+    ) {
+      const message = error.response?.data?.message ?? "Your session has expired. Please sign in again.";
+      onAuthExpired?.(message);
     }
 
     return Promise.reject(error);
   },
+  
 );
 
 export default api;
+
+// async (error) => {
+//      // Check for 401 Unauthorized
+//     if (error.response?.status === 401) {
+//       // catching error from middleware(backend) wrt token verification
+//       if (error.response?.data?.code === "authentication") {
+//         await AsyncStorage.multiRemove(['token', 'user']);
+//       // // remove token and user from context and AsyncStorage
+//       //   await AsyncStorage.removeItem("token");
+//       //   await AsyncStorage.removeItem("user");
+//         // setToken(null);
+//         // setUser(null);
+//         router.replace({
+//           pathname: "/(auth)/sign-in",
+//           params: {
+//             errMsg: error.response?.data?.message ?? "",
+//           },
+//         });
+//       }
+//     }
+
+//     return Promise.reject(error);
+//   },

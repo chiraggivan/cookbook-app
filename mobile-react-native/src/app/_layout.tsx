@@ -1,5 +1,5 @@
 import "../../global.css";
-import { DarkTheme, DefaultTheme, Redirect, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Redirect, router, Stack, ThemeProvider } from "expo-router";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { AnimatedSplashOverlay } from "../components/animated-icon"; // your existing splash
 import { useEffect, useState } from "react";
@@ -27,22 +27,32 @@ function RootNavigator() {
       </View>
     );
 
+  // Redirect unauthenticated users to the sign-in screen
+  // useEffect(() => {
+  //   if (
+  //     !loading &&
+  //     !token &&
+  //     pathname !== "/sign-in" &&
+  //     pathname !== "/register" &&
+  //     pathname !== "/forgot-password"
+  //   ) {
+  //     router.replace("/sign-in");
+  //   }
+  // }, [token, loading, pathname]);
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!token}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
       <Stack.Protected guard={!token}>
-        <Stack.Screen name="(auth)/sign-in" />
+        <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
   );
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const pathname = usePathname();
-
   return (
     <AuthProvider>
       <AppThemeProvider>
