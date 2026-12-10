@@ -211,7 +211,7 @@ export default function LoginScreen() {
           </View>
 
           {/* rough */}
-          <Button title="test" />
+          {/* <Button title="test" /> */}
         </View>
       </ScrollView>
       {/* </KeyboardAvoidingView> */}
