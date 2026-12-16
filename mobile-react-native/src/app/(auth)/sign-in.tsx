@@ -5,6 +5,7 @@ import {
   Pressable,
   View,
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Button,
 } from "react-native";
@@ -90,7 +91,7 @@ export default function LoginScreen() {
   return (
     <ScreenView className="justify-center items-center px-6">
       {/* <SafeAreaView className="flex-1 justify-center items-center"> */}
-      {/* <KeyboardAvoidingView className="flex-1" behavior="padding"> */}
+      {/* <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}> */}
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
